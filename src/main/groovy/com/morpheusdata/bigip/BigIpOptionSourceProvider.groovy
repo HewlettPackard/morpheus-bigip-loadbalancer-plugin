@@ -243,7 +243,8 @@ class BigIpOptionSourceProvider implements OptionSourceProvider {
 		}
 	}
 
-	def bigIpPluginVirtualServerScripts(params) {
+	def bigIpPluginVirtualServerScripts(input) {
+		def params = [Object[]].any { it.isAssignableFrom(input.getClass()) } ? input.first() : input
 		def rtn = []
 		def loadBalancerId = params.parentId ?: params.parentid
 		if(!loadBalancerId) {
@@ -265,7 +266,7 @@ class BigIpOptionSourceProvider implements OptionSourceProvider {
 				[name:'name', value:"%${query}%", operator:'ilike'],
 				[name:'description', value:"%${query}%", operator:'ilike']
 			]]
-			queryObject.sort = [[name:'name', direction:'asc']]
+			queryObject.sort = queryArgs
 
 			morpheusContext.loadBalancer.script.queryScripts(queryObject).blockingSubscribe { script ->
 				scripts << script
